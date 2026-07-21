@@ -1,0 +1,9 @@
+theme = Rose Pine Moon
+
+cursor-style = block
+cursor-style-blink = false
+
+font-size = 22
+font-feature = -dlig
+font-feature = -liga
+font-feature = -calt

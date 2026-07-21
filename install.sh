@@ -13,7 +13,7 @@ if test ! $(which brew); then
 fi
 
 brew install stow neovim fzf nvm ripgrep tmux
-brew install --cask wezterm
+brew install --cask ghostty 
 brew install --cask nikitabobko/tap/aerospace
 
 mkdir $HOME/workspace
