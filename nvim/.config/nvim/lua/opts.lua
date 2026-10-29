@@ -1,5 +1,4 @@
 vim.o.scrolloff = 8
-vim.o.colorcolumn = '80'
 
 -- Set highlight on search
 vim.o.hlsearch = false
