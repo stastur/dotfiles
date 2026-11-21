@@ -32,7 +32,7 @@ local pick_project = function()
     "-type", "d",
   }
 
-  if err then return nil end
+  assert(r.ok, err)
 
   local paths = split_str(r.stdout, "\n")
   local items = {}
@@ -76,8 +76,9 @@ local get_or_create_session = function(path)
       { layout = shell() },
     }
   })
-
   assert(created, err)
+
+  rex.call("session.focus_window", { session_id = created.session_id, window_id = created.initial_windows[1].window_id })
 
   return created
 end
@@ -95,9 +96,54 @@ rex.action {
   end
 }
 
+rex.action {
+  name = "scratch",
+  title = "Scratch",
+  run = function()
+    local label = "scratch"
+    local listed = rex.call("session.list")
+
+    local scratch_session
+    for _, s in pairs(listed.sessions or {}) do
+      if s.label == label then scratch_session = s end
+    end
+
+    if not scratch_session then
+      local created, err = rex.call("session.create", {
+        label = label,
+        initial_windows = {
+          { layout = rex.layout.block { flavor = "com.superlogical.terminal.shell", } },
+        }
+      })
+
+      assert(created, err)
+
+      scratch_session = created
+    end
+
+    rex.client.queue('session.select', { session_id = scratch_session.session_id })
+  end
+}
+
+rex.action {
+  name = "close_other_sessions",
+  title = "Close Other Sessions",
+  run = function(ctx)
+    local listed = rex.call("session.list")
+
+    for _, s in pairs(listed.sessions or {}) do
+      if s.session_id ~= ctx.session_id then
+        rex.call("session.destroy", { session_id = s.session_id })
+      end
+    end
+  end
+}
+
 rex.bind("ctrl+f", "sessionizer")
+rex.bind("ctrl+b>s", "scratch")
 
 rex.bind("ctrl+b>r", "client.config.reload")
 rex.bind("ctrl+b>c", "client.tab.new")
 rex.bind("ctrl+b>x", "client.tab.close")
 rex.bind("ctrl+b>shift+l", "session.recent")
+for i = 0, 8 do rex.bind("ctrl+b>" .. tostring(i), "client.tab.goto", { index = i + 1 }) end
