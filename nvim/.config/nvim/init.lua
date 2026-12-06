@@ -8,6 +8,9 @@ do -- options, remap
   vim.o.breakindent = true
   vim.o.laststatus = 3
 
+  vim.o.list = true
+  vim.o.listchars = "tab:··,lead:·,trail:·,space:·"
+
   -- Save undo history
   vim.o.swapfile = false
   vim.o.undofile = true
@@ -45,17 +48,28 @@ do -- options, remap
   set("t", "<Esc>", "<C-\\><C-n>", { silent = true })
 end
 
-local augroup = vim.api.nvim_create_augroup
+local augroup = function(name)
+  vim.api.nvim_create_augroup(name, { clear = true })
+end
 local autocmd = vim.api.nvim_create_autocmd
 
-local highlight_group = augroup('YankHighlight', { clear = true })
-
 autocmd('TextYankPost', {
-  group = highlight_group,
+  group = augroup('yank_highlight'),
   pattern = '*',
   callback = function()
-    vim.highlight.on_yank()
+    vim.hl.on_yank()
   end,
 })
+
+autocmd('BufWritePre', {
+  group = augroup('trim_whitespace'),
+  pattern = '*',
+  callback = function()
+    local cursor = vim.api.nvim_win_get_cursor(0)
+    vim.cmd([[keeppatterns %s/\s\+$//e]])
+    vim.api.nvim_win_set_cursor(0, cursor)
+  end
+})
+
 
 require("setup_lazy")

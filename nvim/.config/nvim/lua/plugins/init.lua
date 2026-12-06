@@ -5,10 +5,4 @@ return {
 
   'github/copilot.vim',
   'prettier/vim-prettier',
-
-  {
-    'lukas-reineke/indent-blankline.nvim',
-    main = 'ibl',
-    opts = {},
-  },
 }
